@@ -16,6 +16,9 @@ namespace Meta.XR.MRUtilityKitSamples.FindMultiSpawn
         /// <summary>
         /// The speed at which the bullet travels in units per second.
         /// </summary>
+        public Pool BulletPool;
+        public Pool SurfaceHitPool;
+        public Pool TargetHitPool;
         public float Speed = 30f;
         [SerializeField] private float maxDistance = 100f;
         [SerializeField] private float maxTime = 3f;
@@ -25,12 +28,11 @@ namespace Meta.XR.MRUtilityKitSamples.FindMultiSpawn
         [SerializeField] private GameObject missScoreLabel;
         private float _distanceTraveled;
         private TrailRenderer _trailRenderer;
-        private MultiSpawnMenu _multiSpawnMenu;
+        //private MultiSpawnMenu _multiSpawnMenu;
         [Header("Audio")]
         /// <summary>
         /// The audio source used to play gun sound effects.
         /// </summary>
-        [HideInInspector] public AudioSource GunAudioSource;
         [SerializeField] private AudioClip _wallHitSound;
         [SerializeField] private AudioClip[] _targetHitSound;
         [SerializeField] private float _volume = 1f;
@@ -40,9 +42,18 @@ namespace Meta.XR.MRUtilityKitSamples.FindMultiSpawn
             _trailRenderer = GetComponent<TrailRenderer>();
 
             // Add self-destruct component
-            var destroyer = gameObject.AddComponent<DestroyAfterSeconds>();
-            destroyer.Seconds = maxTime; // Destroy after 3 seconds if no collision occurs
-            _multiSpawnMenu = FindAnyObjectByType<MultiSpawnMenu>();
+            //var destroyer = gameObject.AddComponent<DestroyAfterSeconds>();
+            //destroyer.Seconds = maxTime; // Destroy after 3 seconds if no collision occurs
+            //_multiSpawnMenu = FindAnyObjectByType<MultiSpawnMenu>();
+        }
+
+        private void OnEnable()
+        {
+            if (_trailRenderer != null)
+            {
+                _trailRenderer.emitting = true;
+            }
+            _distanceTraveled = 0;
         }
 
         // Update is called once per frame
@@ -69,7 +80,8 @@ namespace Meta.XR.MRUtilityKitSamples.FindMultiSpawn
             // Check if maximum distance has been reached
             if (_distanceTraveled >= maxDistance)
             {
-                Destroy(gameObject);
+                //Destroy(gameObject);
+                BulletPool.Release(this.gameObject);
             }
         }
 
@@ -84,19 +96,37 @@ namespace Meta.XR.MRUtilityKitSamples.FindMultiSpawn
         {
             // Position the bullet at the impact point
             transform.position = hitInfo.point;
-            if (hitInfo.collider.gameObject.GetComponentInParent<Target>() && hitInfo.collider.gameObject ==
-                hitInfo.collider.GetComponentInParent<Target>().Reticle.gameObject)
+            if (hitInfo.collider.tag == "Target")
             {
-                hitInfo.collider.gameObject.GetComponentInParent<Target>().GetDestroyedByBullet();
-                Instantiate(vfxTargetHit, hitInfo.point, Quaternion.LookRotation(hitInfo.normal));
-                GunAudioSource.PlayOneShot(_targetHitSound[Random.Range(0, _targetHitSound.Length)]);
+                //hitInfo.collider.gameObject.GetComponentInParent<Target>().GetDestroyedByBullet();
+                //Instantiate(vfxTargetHit, hitInfo.point, Quaternion.LookRotation(hitInfo.normal));
+
+                var instancedBulletMark = TargetHitPool.Get();
+                instancedBulletMark.transform.position = hitInfo.point + hitInfo.normal * .01f;
+                instancedBulletMark.transform.rotation = Quaternion.LookRotation(hitInfo.normal);
+                instancedBulletMark.gameObject.SetActive(true);
+                LeanTween.delayedCall(1, () =>
+                {
+                    TargetHitPool.Release(instancedBulletMark);
+                });
+                //GunAudioSource.PlayOneShot(_targetHitSound[Random.Range(0, _targetHitSound.Length)]);
             }
             else
             {
-                var instancedBulletMark = Instantiate(vfxSurfaceHit, hitInfo.point + hitInfo.normal * .01f,
-                    Quaternion.LookRotation(hitInfo.normal));
-                AudioSource.PlayClipAtPoint(_wallHitSound, hitInfo.point, _volume);
-                if (hitInfo.transform.GetComponent<Button>())
+                //var instancedBulletMark = Instantiate(vfxSurfaceHit, hitInfo.point + hitInfo.normal * .01f, Quaternion.LookRotation(hitInfo.normal));
+
+                var instancedBulletMark = SurfaceHitPool.Get();
+                instancedBulletMark.transform.position = hitInfo.point + hitInfo.normal * .01f;
+                instancedBulletMark.transform.rotation = Quaternion.LookRotation(hitInfo.normal);
+                instancedBulletMark.gameObject.SetActive(true);
+                //shellInstance.AddComponent<DestroyAfterSeconds>().Seconds = 2;
+                LeanTween.delayedCall(1, () =>
+                {
+                    SurfaceHitPool.Release(instancedBulletMark);
+                });
+
+                //AudioSource.PlayClipAtPoint(_wallHitSound, hitInfo.point, _volume);
+                /*if (hitInfo.transform.GetComponent<Button>())
                 {
                     hitInfo.transform.GetComponent<Button>().onClick.Invoke();
                     instancedBulletMark.transform.parent = hitInfo.transform;
@@ -110,7 +140,7 @@ namespace Meta.XR.MRUtilityKitSamples.FindMultiSpawn
                             _multiSpawnMenu.transform);
                         _multiSpawnMenu.Timer += .5f;
                     }
-                }
+                }*/
             }
 
             // Stop the trail from growing
@@ -123,7 +153,8 @@ namespace Meta.XR.MRUtilityKitSamples.FindMultiSpawn
             enabled = false;
 
             // Destroy after a short delay to allow the trail to be visible
-            Destroy(gameObject, _trailRenderer != null ? _trailRenderer.time : 0.1f);
+            //Destroy(gameObject, _trailRenderer != null ? _trailRenderer.time : 0.1f);
+            BulletPool.Release(this.gameObject, _trailRenderer != null ? _trailRenderer.time : 0.1f);
         }
     }
 }

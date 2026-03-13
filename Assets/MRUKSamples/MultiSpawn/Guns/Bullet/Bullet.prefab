@@ -156,16 +156,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bf899f2b7b17d584bb935fbb8b4ac0c9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  Speed: 60
-  maxDistance: 200
-  maxTime: 3
+  BulletPool: {fileID: 0}
+  SurfaceHitPool: {fileID: 0}
+  Speed: 200
+  maxDistance: 1000
+  maxTime: 5
   collisionLayers:
     serializedVersion: 2
     m_Bits: 4294967295
   vfxTargetHit: {fileID: 4636477679390372246, guid: 7521dab6ef071104fbb8ec5a8b03158e, type: 3}
   vfxSurfaceHit: {fileID: 4399028075625623416, guid: 08616aa6012dcb34b98d1fde4e8bffb2, type: 3}
   missScoreLabel: {fileID: 487995728055186037, guid: acffe084b09032a419508d48a8f06e34, type: 3}
-  GunAudioSource: {fileID: 0}
+  GunAudioSource: {fileID: 8856979724668802799}
   _wallHitSound: {fileID: 8300000, guid: 760ad160cb7fe054dadd5904f94b9eb8, type: 3}
   _targetHitSound:
   - {fileID: 8300000, guid: 780ad742eaf8db14692ac526462965f3, type: 3}

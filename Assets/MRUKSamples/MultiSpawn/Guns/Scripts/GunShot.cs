@@ -10,8 +10,8 @@ namespace Meta.XR.MRUtilityKitSamples.FindMultiSpawn
 {
     public enum Hand
     {
-       Left,
-       Right
+        Left,
+        Right
     }
 
     [MetaCodeSample("MRUKSample-FindMultiSpawn")]
@@ -40,6 +40,12 @@ namespace Meta.XR.MRUtilityKitSamples.FindMultiSpawn
         [SerializeField] private AudioClip[] _shotSound;
         [SerializeField] private float _volume = 1;
 
+        [Space]
+        [SerializeField] private Pool _bulletPool;
+        [SerializeField] private Pool _shellPool;
+        [SerializeField] private Pool _surfaceHitPool;
+        [SerializeField] private Pool _TargetHitPool;
+        //[SerializeField] private Pool _fireAudioPool;
 
         private void Start()
         {
@@ -50,6 +56,11 @@ namespace Meta.XR.MRUtilityKitSamples.FindMultiSpawn
 
         private void Update()
         {
+            _timer += Time.deltaTime;
+        }
+
+        private void LateUpdate()
+        {
             if (OVRInput.GetDown(OVRInput.Button.PrimaryIndexTrigger, OVRInput.Controller.RTouch) && hand == Hand.Right)
             {
                 Shoot();
@@ -58,8 +69,6 @@ namespace Meta.XR.MRUtilityKitSamples.FindMultiSpawn
             {
                 Shoot();
             }
-
-            _timer += Time.deltaTime;
         }
 
         private void Shoot()
@@ -76,12 +85,21 @@ namespace Meta.XR.MRUtilityKitSamples.FindMultiSpawn
 
             if (_shell)
             {
-                var shellInstance = Instantiate(_shell, _shellEmitter.position, _shellEmitter.rotation);
-                shellInstance.AddComponent<DestroyAfterSeconds>().Seconds = 2;
+                //var shellInstance = Instantiate(_shell, _shellEmitter.position, _shellEmitter.rotation);
+                var shellInstance = _shellPool.Get();
+                shellInstance.transform.position = _shellEmitter.position;
+                shellInstance.transform.rotation = _shellEmitter.rotation;
+                shellInstance.gameObject.SetActive(true);
+                //shellInstance.AddComponent<DestroyAfterSeconds>().Seconds = 2;
                 var shellRigidbody = shellInstance.GetComponent<Rigidbody>();
+                shellRigidbody.isKinematic = false;
                 shellRigidbody.AddForce(_shellEmitter.up * Random.Range(4, 8));
-                shellRigidbody.angularVelocity = new Vector3(Random.Range(-1f, 1f), Random.Range(-1f, 1f),
-                    Random.Range(-1f, 1f) * Random.Range(-100, 100));
+                shellRigidbody.angularVelocity = new Vector3(Random.Range(-1f, 1f), Random.Range(-1f, 1f), Random.Range(-1f, 1f) * Random.Range(-100, 100));
+                LeanTween.delayedCall(2, () =>
+                {
+                    shellRigidbody.isKinematic = true;
+                    _shellPool.Release(shellInstance);
+                });
             }
 
             if (_muzzleFlashVFX.activeSelf)
@@ -93,10 +111,20 @@ namespace Meta.XR.MRUtilityKitSamples.FindMultiSpawn
             _timer = 0;
             _sliderAnimationCoroutine = StartCoroutine(SliderAnimation());
             _recoilAnimationCoroutine = StartCoroutine(RecoilAnimation());
-            var _instBullet = Instantiate(_bullet, _gunBarrel.position, _gunBarrel.rotation).GetComponent<Bullet>();
+            //var _instBullet = Instantiate(_bullet, _gunBarrel.position, _gunBarrel.rotation).GetComponent<Bullet>();
+            var _instBullet = _bulletPool.Get().GetComponent<Bullet>();
+            _instBullet.BulletPool = _bulletPool;
+            _instBullet.SurfaceHitPool = _surfaceHitPool;
+            _instBullet.TargetHitPool = _TargetHitPool;
+            _instBullet.transform.position = _gunBarrel.position;
+            _instBullet.transform.rotation = _gunBarrel.rotation;
             _instBullet.Speed = _bulletSpeed;
-            _instBullet.GunAudioSource = _audioSource;
-            AudioSource.PlayClipAtPoint(_shotSound[Random.Range(0, _shotSound.Length)], transform.position, _volume);
+            _instBullet.gameObject.SetActive(true);
+            _instBullet.enabled = true;
+            _audioSource.clip = _shotSound[Random.Range(0, _shotSound.Length)];
+            _audioSource.volume = _volume;
+            _audioSource.Play();
+            //AudioSource.PlayClipAtPoint(_shotSound[Random.Range(0, _shotSound.Length)], transform.position, _volume);
         }
 
         private IEnumerator SliderAnimation()
