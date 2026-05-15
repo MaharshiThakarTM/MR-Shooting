@@ -20,6 +20,7 @@ namespace Meta.XR.MRUtilityKitSamples.FindMultiSpawn
         public Pool SurfaceHitPool;
         public Pool TargetHitPool;
         public float Speed = 30f;
+        public Vector3 ControllerVelocity;
         [SerializeField] private float maxDistance = 100f;
         [SerializeField] private float maxTime = 3f;
         [SerializeField] private LayerMask collisionLayers = ~0; // All layers by default
@@ -37,6 +38,9 @@ namespace Meta.XR.MRUtilityKitSamples.FindMultiSpawn
         [SerializeField] private AudioClip[] _targetHitSound;
         [SerializeField] private float _volume = 1f;
 
+        private Vector3 _velocity;          // replaces recalculating direction every frame
+        private Vector3 _lastPosition;
+
         private void Start()
         {
             _trailRenderer = GetComponent<TrailRenderer>();
@@ -49,19 +53,26 @@ namespace Meta.XR.MRUtilityKitSamples.FindMultiSpawn
 
         private void OnEnable()
         {
-            if (_trailRenderer != null)
-            {
-                _trailRenderer.emitting = true;
-            }
             _distanceTraveled = 0;
+            _velocity = (transform.forward * Speed) + ControllerVelocity; // bake controller velocity in once
+            _lastPosition = transform.position;
+            ResetTrail();
         }
 
         // Update is called once per frame
         private void Update()
         {
-            // Move the bullet forward
+            /*// Move the bullet forward
             var moveDistance = Speed * Time.deltaTime;
-            var movement = transform.forward * moveDistance;
+            *//*var movement = transform.forward * moveDistance;
+            var m = Vector3.Cross(movement, ControllerVelocity);*//*
+
+            Vector3 bulletVelocity = transform.forward * Speed;
+
+            Vector3 totalVelocity = bulletVelocity + ControllerVelocity;
+
+            var movement = totalVelocity * Time.deltaTime;
+
 
             // Check for collision before moving
             var hit = CheckForCollision(movement, out var hitInfo);
@@ -75,12 +86,42 @@ namespace Meta.XR.MRUtilityKitSamples.FindMultiSpawn
 
             // Move forward if no collision
             transform.position += movement;
+            //transform.position += m;
             _distanceTraveled += moveDistance;
 
             // Check if maximum distance has been reached
             if (_distanceTraveled >= maxDistance)
             {
                 //Destroy(gameObject);
+                BulletPool.Release(this.gameObject);
+            }*/
+
+            // Move using full velocity (bullet direction + inherited controller velocity)
+            transform.position += _velocity * Time.deltaTime;
+
+            // Orient bullet to face direction of travel
+            if (_velocity.sqrMagnitude > 0f)
+                transform.forward = _velocity.normalized;
+
+            // Optional gravity — uncomment if you want ballistic arc
+             _velocity += Vector3.down * 9.81f * Time.deltaTime;
+
+            // Collision — check displacement since last frame (catches fast-moving bullets)
+            Vector3 displacement = transform.position - _lastPosition;
+            var hit = CheckForCollision(displacement, out var hitInfo);
+            if (hit)
+            {
+                HandleCollision(hitInfo);
+                _lastPosition = transform.position;
+                return;
+            }
+
+            // Track distance using actual world displacement, not just forward speed
+            _distanceTraveled += displacement.magnitude;
+            _lastPosition = transform.position;
+
+            if (_distanceTraveled >= maxDistance)
+            {
                 BulletPool.Release(this.gameObject);
             }
         }
@@ -155,6 +196,14 @@ namespace Meta.XR.MRUtilityKitSamples.FindMultiSpawn
             // Destroy after a short delay to allow the trail to be visible
             //Destroy(gameObject, _trailRenderer != null ? _trailRenderer.time : 0.1f);
             BulletPool.Release(this.gameObject, _trailRenderer != null ? _trailRenderer.time : 0.1f);
+        }
+
+        public void ResetTrail()
+        {
+            if (_trailRenderer == null) return;
+            _trailRenderer.emitting = false;
+            _trailRenderer.Clear();
+            _trailRenderer.emitting = true;
         }
     }
 }

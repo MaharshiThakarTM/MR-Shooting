@@ -10166,7 +10166,7 @@ PrefabInstance:
       objectReference: {fileID: 769962617}
     - target: {fileID: 4216319571360427859, guid: dc0f9ea3e8c46084c8f67c5fdcdc8d0a, type: 3}
       propertyPath: _bulletSpeed
-      value: 200
+      value: 300
       objectReference: {fileID: 0}
     - target: {fileID: 4216319571360427859, guid: dc0f9ea3e8c46084c8f67c5fdcdc8d0a, type: 3}
       propertyPath: _shellPrefab
@@ -10184,6 +10184,10 @@ PrefabInstance:
       propertyPath: _surfaceHitPool
       value: 
       objectReference: {fileID: 1681344194}
+    - target: {fileID: 4216319571360427859, guid: dc0f9ea3e8c46084c8f67c5fdcdc8d0a, type: 3}
+      propertyPath: ControllerAnchor
+      value: 
+      objectReference: {fileID: 323772705}
     - target: {fileID: 4216319571360427859, guid: dc0f9ea3e8c46084c8f67c5fdcdc8d0a, type: 3}
       propertyPath: _shotSound.Array.size
       value: 3
@@ -19372,7 +19376,7 @@ PrefabInstance:
       objectReference: {fileID: 769962617}
     - target: {fileID: 4216319571360427859, guid: dc0f9ea3e8c46084c8f67c5fdcdc8d0a, type: 3}
       propertyPath: _bulletSpeed
-      value: 200
+      value: 300
       objectReference: {fileID: 0}
     - target: {fileID: 4216319571360427859, guid: dc0f9ea3e8c46084c8f67c5fdcdc8d0a, type: 3}
       propertyPath: _shellPrefab
@@ -19390,6 +19394,10 @@ PrefabInstance:
       propertyPath: _surfaceHitPool
       value: 
       objectReference: {fileID: 1681344194}
+    - target: {fileID: 4216319571360427859, guid: dc0f9ea3e8c46084c8f67c5fdcdc8d0a, type: 3}
+      propertyPath: ControllerAnchor
+      value: 
+      objectReference: {fileID: 156562433}
     - target: {fileID: 4216319571360427859, guid: dc0f9ea3e8c46084c8f67c5fdcdc8d0a, type: 3}
       propertyPath: _shotSound.Array.size
       value: 3

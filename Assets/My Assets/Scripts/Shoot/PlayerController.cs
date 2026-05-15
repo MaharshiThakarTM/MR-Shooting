@@ -33,13 +33,8 @@ public class PlayerController : MonoBehaviour
 
     private void Update()
     {
-        // 1. Handle Head-to-Capsule Synchronization
         //SyncCapsuleWithHead();
-
-        // 2. Handle Continuous Rotation (Right Joystick)
         HandleRotation();
-
-        // 3. Process Physics and Locomotion
         HandleMovement();
     }
 

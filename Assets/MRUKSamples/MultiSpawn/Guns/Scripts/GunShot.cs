@@ -18,6 +18,7 @@ namespace Meta.XR.MRUtilityKitSamples.FindMultiSpawn
     public class GunShot : MonoBehaviour
     {
         public Hand hand;
+        public Transform ControllerAnchor;
         [SerializeField] private GameObject _slider;
         [SerializeField] private GameObject _muzzleFlashVFX;
         [SerializeField] private GameObject _shell;
@@ -45,7 +46,9 @@ namespace Meta.XR.MRUtilityKitSamples.FindMultiSpawn
         [SerializeField] private Pool _shellPool;
         [SerializeField] private Pool _surfaceHitPool;
         [SerializeField] private Pool _TargetHitPool;
-        //[SerializeField] private Pool _fireAudioPool;
+
+        private Vector3 _controllerPreviousPosition;
+        [SerializeField] private Vector3 _controllerVelocity;
 
         private void Start()
         {
@@ -57,6 +60,9 @@ namespace Meta.XR.MRUtilityKitSamples.FindMultiSpawn
         private void Update()
         {
             _timer += Time.deltaTime;
+
+            _controllerVelocity = (ControllerAnchor.position - _controllerPreviousPosition) / Time.deltaTime;
+            _controllerPreviousPosition = ControllerAnchor.position;
         }
 
         private void LateUpdate()
@@ -112,19 +118,33 @@ namespace Meta.XR.MRUtilityKitSamples.FindMultiSpawn
             _sliderAnimationCoroutine = StartCoroutine(SliderAnimation());
             _recoilAnimationCoroutine = StartCoroutine(RecoilAnimation());
             //var _instBullet = Instantiate(_bullet, _gunBarrel.position, _gunBarrel.rotation).GetComponent<Bullet>();
+            //AudioSource.PlayClipAtPoint(_shotSound[Random.Range(0, _shotSound.Length)], transform.position, _volume);
+
+            /*var controller = hand == Hand.Right ? OVRInput.Controller.RTouch : OVRInput.Controller.LTouch;
+
+            var controllerVelocity = OVRInput.GetLocalControllerVelocity(controller);
+
+            // Offset spawn position by one frame of movement
+            var spawnPosition = _gunBarrel.position + _controllerVelocity * Time.deltaTime;
+            var spawnRotation = _gunBarrel.rotation;*/
+
+            // Use spawnPosition instead of _gunBarrel.position below
+
             var _instBullet = _bulletPool.Get().GetComponent<Bullet>();
+            _instBullet.transform.position = _gunBarrel.position;
+            _instBullet.transform.rotation = _gunBarrel.rotation;
+            /*_instBullet.transform.position = spawnPosition;
+            _instBullet.transform.rotation = spawnRotation;*/
+            _instBullet.ControllerVelocity = _controllerVelocity;
             _instBullet.BulletPool = _bulletPool;
             _instBullet.SurfaceHitPool = _surfaceHitPool;
             _instBullet.TargetHitPool = _TargetHitPool;
-            _instBullet.transform.position = _gunBarrel.position;
-            _instBullet.transform.rotation = _gunBarrel.rotation;
             _instBullet.Speed = _bulletSpeed;
             _instBullet.gameObject.SetActive(true);
             _instBullet.enabled = true;
             _audioSource.clip = _shotSound[Random.Range(0, _shotSound.Length)];
             _audioSource.volume = _volume;
             _audioSource.Play();
-            //AudioSource.PlayClipAtPoint(_shotSound[Random.Range(0, _shotSound.Length)], transform.position, _volume);
         }
 
         private IEnumerator SliderAnimation()
