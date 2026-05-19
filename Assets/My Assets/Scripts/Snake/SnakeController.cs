@@ -4,8 +4,11 @@ using UnityEngine.UI;
 
 public class SnakeController : MonoBehaviour
 {
+    public UserInput UserInput;
+
     [Header("Movement")]
     [SerializeField] private float moveSpeed = 3f;
+    [SerializeField] private float moveSpeedIncrement = 0.3f;
 
     [Header("Snake Body (Fixed / Inspector)")]
     [SerializeField] private List<Transform> body = new List<Transform>();
@@ -67,6 +70,12 @@ public class SnakeController : MonoBehaviour
         if (btnLeft) btnLeft.onClick.AddListener(() => RequestDirection(Vector2.left));
         if (btnRight) btnRight.onClick.AddListener(() => RequestDirection(Vector2.right));
         if (playPauseButton) playPauseButton.onClick.AddListener(TogglePlayPause);
+
+        UserInput.SwipeForward += () => RequestDirection(Vector2.up);
+        UserInput.SwipeBackward += () => RequestDirection(Vector2.down);
+        UserInput.SwipeLeft += () => RequestDirection(Vector2.left);
+        UserInput.SwipeRight += () => RequestDirection(Vector2.right);
+        UserInput.ThumbTap += () => TogglePlayPause();
 
         SpawnFood();
         RefreshPlayPauseIcon();
@@ -230,6 +239,7 @@ public class SnakeController : MonoBehaviour
         body.Insert(body.Count - defaultTailCount, other.transform);
         SetScale();
         SpawnFood();
+        moveSpeed += moveSpeedIncrement;
     }
 
     void SetScale()
